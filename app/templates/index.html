@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prospects Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Prospects Dashboard</h1>
+    <p>Total prospects: {{ prospects|length }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Call Log</th>
+                <th>Business Name</th>
+                <th>Owner</th>
+                <th>City</th>
+                <th>Zip</th>
+                <th>Filed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in prospects %}
+            <tr class="{% if p['is_dead'] == 1 %}dead-row{% endif %}">
+                <td>
+                    <pre class="notes-history">{{ p["notes"] }}</pre>
+
+                    <form action="{{ url_for('main.add_note', prospect_id=p['id']) }}" method="POST">
+                        <input type="text" name="new_note" placeholder="Add a note..." class="note-input">
+                        <button type="submit">Add Note</button>
+                    </form>
+                </td>
+
+                <td>{{ p["business_name"] }}</td>
+                <td>{{ p["owner_name"] }}</td>
+                <td>{{ p["city"] }}</td>
+                <td>{{ p["zip_code"] }}</td>
+                <td>{{ p["filed_date"][:10] }}</td>
+
+                <td>
+                    <form action="{{ url_for('main.toggle_dead', prospect_id=p['id']) }}" method="POST">
+                        {% if p["is_dead"] == 1 %}
+                            <button type="submit" class="restore-btn">Restore</button>
+                        {% else %}
+                            <button type="submit" class="dead-btn">Mark Dead</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
